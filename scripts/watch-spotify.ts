@@ -112,6 +112,15 @@ export function arMembers(archive: Buffer): Map<string, Buffer> {
 	return members;
 }
 
+/**
+ * The data archive member holding the stock xpui.spa. Spotify's 1.3.4 and
+ * 1.3.8 packages name it "usr/share/spotify/Apps/xpui.spa", with no "./"
+ * prefix, so match on the path whatever the prefix.
+ */
+export function spaMember(names: string[]): string | undefined {
+	return names.find((name) => /^(\.\/)?usr\/share\/spotify\/Apps\/xpui\.spa$/.test(name.trim()))?.trim();
+}
+
 async function fetchText(url: string): Promise<string> {
 	const response = await fetch(url);
 	if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
@@ -124,7 +133,9 @@ async function staticRows(build: Build, base: string, cli: string, work: string)
 	const data = [...arMembers(bytes)].find(([name]) => name.startsWith("data.tar"));
 	if (!data) throw new Error(`${build.url}: no data archive in the package`);
 	writeFileSync(path.join(work, data[0]), data[1]);
-	execFileSync("tar", ["-xf", data[0], "./usr/share/spotify/Apps/xpui.spa"], { cwd: work });
+	const spa = spaMember(execFileSync("tar", ["-tf", data[0]], { cwd: work, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).split("\n"));
+	if (!spa) throw new Error(`${build.url}: no usr/share/spotify/Apps/xpui.spa in ${data[0]}`);
+	execFileSync("tar", ["-xf", data[0], spa], { cwd: work });
 	const report = path.join(work, "static.json");
 	execFileSync(
 		process.execPath,
@@ -136,7 +147,7 @@ async function staticRows(build: Build, base: string, cli: string, work: string)
 			"--css-map",
 			path.join(cli, "css-map.json"),
 			"--target-spa",
-			path.join(work, "usr/share/spotify/Apps/xpui.spa"),
+			path.join(work, spa),
 			"--target-version",
 			build.version,
 			"--out",

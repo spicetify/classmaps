@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { arMembers, assess, baseKey, parsePackages, unpublished } from "./watch-spotify.ts";
+import { arMembers, assess, baseKey, parsePackages, spaMember, unpublished } from "./watch-spotify.ts";
 
 // Abridged from https://repository.spotify.com/dists/testing/non-free/binary-amd64/Packages.
 const PACKAGES = `Package: spotify-client
@@ -56,4 +56,12 @@ test("reads GNU ar members with padding and slash-terminated names", () => {
 	const members = arMembers(archive);
 	assert.deepEqual([...members.keys()], ["debian-binary", "data.tar.gz"]);
 	assert.equal(members.get("data.tar.gz")?.toString(), "abc");
+});
+
+test("finds xpui.spa in the data archive with or without a leading ./", () => {
+	// 1.3.4.258 and 1.3.8.620 list "usr/..."; tar archives built from "." list "./usr/...".
+	const listing = (prefix: string) => [`${prefix}usr/`, `${prefix}usr/share/spotify/Apps/`, `${prefix}usr/share/spotify/Apps/xpui.spa`, `${prefix}usr/share/spotify/Apps/xpui.spa.bak`, ""];
+	assert.equal(spaMember(listing("./")), "./usr/share/spotify/Apps/xpui.spa");
+	assert.equal(spaMember(listing("")), "usr/share/spotify/Apps/xpui.spa");
+	assert.equal(spaMember(["opt/spotify/Apps/xpui.spa"]), undefined);
 });
