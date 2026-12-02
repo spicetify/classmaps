@@ -175,6 +175,22 @@
       },
       "spotifyVersion": "1.3.3.264",
       "status": "verified"
+    },
+    "1030004": {
+      "classmap": {
+        "file": "classmap.json",
+        "sha256": "d91fa1f1b40a19c51c5c7781a46e1ac41a44c56f2ea4f10096ce3e289f5f0f85"
+      },
+      "cssMapOverlay": {
+        "file": "css-map.json",
+        "sha256": "2d1569cc65097aa48b05a32efcb9b85f922be8548b84b1e442ee3cc544eb6f34"
+      },
+      "meta": {
+        "file": "META.json",
+        "sha256": "43b9851de5acf0cc4e88dd904a137742f94f34b3b6ad2091b52e862b14bd728f"
+      },
+      "spotifyVersion": "1.3.4.258",
+      "status": "verified"
     }
   },
   "version": 1
